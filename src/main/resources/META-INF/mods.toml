@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="mouthblade"
-version="0.2.0"
+version="0.3.0"
 displayName="Mouthblade | 嘴强王者·万象"
 authors="Mouthblade contributors"
 description='''A sentient weapon with chat interaction, offhand autonomous combat, bond levels and magical abilities.'''
