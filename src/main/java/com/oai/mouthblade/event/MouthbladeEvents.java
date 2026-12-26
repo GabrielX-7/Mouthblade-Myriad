@@ -4,8 +4,12 @@ import com.oai.mouthblade.MouthbladeMod;
 import com.oai.mouthblade.item.MouthbladeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -14,12 +18,19 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = MouthbladeMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MouthbladeEvents {
     private static final String TICKS = "mouthblade_idle_ticks";
+    private static final String OFFHAND_COOLDOWN = "mouthblade_offhand_cooldown";
+
+    private MouthbladeEvents() {}
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide) return;
         ItemStack stack = player.getMainHandItem();
+        if (!(stack.getItem() instanceof MouthbladeItem)) {
+            stack = player.getOffhandItem();
+        }
         if (!(stack.getItem() instanceof MouthbladeItem)) return;
+
         int kills = MouthbladeItem.getKills(stack) + 1;
         stack.getOrCreateTag().putInt("MouthbladeKills", kills);
         MouthbladeItem.grantBondXp(stack, player, 18);
@@ -33,8 +44,47 @@ public final class MouthbladeEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         Player player = event.player;
-        ItemStack stack = player.getMainHandItem();
-        if (!(stack.getItem() instanceof MouthbladeItem)) return;
+
+        // Offhand autonomous combat: one controlled strike every 30 ticks.
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.getItem() instanceof MouthbladeItem && !player.isSpectator()) {
+            int cooldown = player.getPersistentData().getInt(OFFHAND_COOLDOWN);
+            if (cooldown > 0) {
+                player.getPersistentData().putInt(OFFHAND_COOLDOWN, cooldown - 1);
+            } else {
+                Mob target = player.level().getEntitiesOfClass(Mob.class,
+                                new AABB(player.blockPosition()).inflate(7.0D),
+                                mob -> mob.isAlive()
+                                        && mob.getType().getCategory() == MobCategory.MONSTER
+                                        && mob.distanceToSqr(player) <= 49.0D
+                                        && player.hasLineOfSight(mob))
+                        .stream()
+                        .min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
+                        .orElse(null);
+
+                if (target != null) {
+                    float damage = 4.0F + (MouthbladeItem.getLevel(offhand) - 1) * 0.65F;
+                    damage = Math.min(damage, 10.0F);
+                    if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+                        target.knockback(0.35D,
+                                player.getX() - target.getX(),
+                                player.getZ() - target.getZ());
+                        player.swing(InteractionHand.OFF_HAND, true);
+                        offhand.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.OFF_HAND));
+                        player.getPersistentData().putInt(OFFHAND_COOLDOWN, 30);
+                    }
+                }
+            }
+        } else {
+            player.getPersistentData().putInt(OFFHAND_COOLDOWN, 0);
+        }
+
+        // Existing idle banter remains for the main-hand mode.
+        ItemStack mainhand = player.getMainHandItem();
+        if (!(mainhand.getItem() instanceof MouthbladeItem)) {
+            player.getPersistentData().putInt(TICKS, 0);
+            return;
+        }
         int ticks = player.getPersistentData().getInt(TICKS) + 1;
         player.getPersistentData().putInt(TICKS, ticks);
         if (ticks >= 900) {
