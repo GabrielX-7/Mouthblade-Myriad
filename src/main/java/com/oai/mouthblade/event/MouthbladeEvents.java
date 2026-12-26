@@ -4,8 +4,10 @@ import com.oai.mouthblade.MouthbladeMod;
 import com.oai.mouthblade.item.MouthbladeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
@@ -52,12 +54,12 @@ public final class MouthbladeEvents {
             if (cooldown > 0) {
                 player.getPersistentData().putInt(OFFHAND_COOLDOWN, cooldown - 1);
             } else {
-                Mob target = player.level().getEntitiesOfClass(Mob.class,
-                                new AABB(player.blockPosition()).inflate(7.0D),
-                                mob -> mob.isAlive()
-                                        && mob.getType().getCategory() == MobCategory.MONSTER
-                                        && mob.distanceToSqr(player) <= 49.0D
-                                        && player.hasLineOfSight(mob))
+                LivingEntity target = player.level().getEntitiesOfClass(LivingEntity.class,
+                                new AABB(player.blockPosition()).inflate(8.0D),
+                                entity -> entity.isAlive()
+                                        && entity instanceof Enemy
+                                        && entity.distanceToSqr(player) <= 64.0D
+                                        && player.hasLineOfSight(entity))
                         .stream()
                         .min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
                         .orElse(null);
@@ -65,13 +67,15 @@ public final class MouthbladeEvents {
                 if (target != null) {
                     float damage = 4.0F + (MouthbladeItem.getLevel(offhand) - 1) * 0.65F;
                     damage = Math.min(damage, 10.0F);
-                    player.getPersistentData().putInt(OFFHAND_COOLDOWN, 30);
                     if (target.hurt(player.damageSources().playerAttack(player), damage)) {
+                        player.getPersistentData().putInt(OFFHAND_COOLDOWN, 30);
                         target.knockback(0.35D,
                                 player.getX() - target.getX(),
                                 player.getZ() - target.getZ());
                         player.swing(InteractionHand.OFF_HAND, true);
                         offhand.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.OFF_HAND));
+                        player.level().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP,
+                                SoundSource.PLAYERS, 0.65F, 1.15F + player.getRandom().nextFloat() * 0.2F);
                     }
                 }
             }
