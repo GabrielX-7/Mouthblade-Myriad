@@ -1,17 +1,14 @@
 package com.oai.mouthblade.item;
 
-import com.oai.mouthblade.MouthbladeMod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
@@ -160,6 +157,8 @@ public class MouthbladeItem extends SwordItem {
         tooltip.add(Component.literal("羁绊 Lv." + getLevel(stack) + "  |  击杀 " + getKills(stack) + "  |  XP " + getXp(stack))
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("右键：随机释放一种魔法（冷却随等级缩短）").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("副手：自动攻击 7 格内的敌对生物（1.5 秒间隔）").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("按 V：与万象打字聊天").withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.literal("击杀生物积累羁绊，解锁更离谱的能力。").withStyle(ChatFormatting.DARK_AQUA));
     }
 }
