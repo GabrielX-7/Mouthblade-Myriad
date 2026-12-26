@@ -58,8 +58,7 @@ public final class MouthbladeEvents {
                                 new AABB(player.blockPosition()).inflate(8.0D),
                                 entity -> entity.isAlive()
                                         && entity instanceof Enemy
-                                        && entity.distanceToSqr(player) <= 64.0D
-                                        && player.hasLineOfSight(entity))
+                                        && entity.distanceToSqr(player) <= 64.0D)
                         .stream()
                         .min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
                         .orElse(null);
