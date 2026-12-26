@@ -65,13 +65,13 @@ public final class MouthbladeEvents {
                 if (target != null) {
                     float damage = 4.0F + (MouthbladeItem.getLevel(offhand) - 1) * 0.65F;
                     damage = Math.min(damage, 10.0F);
+                    player.getPersistentData().putInt(OFFHAND_COOLDOWN, 30);
                     if (target.hurt(player.damageSources().playerAttack(player), damage)) {
                         target.knockback(0.35D,
                                 player.getX() - target.getX(),
                                 player.getZ() - target.getZ());
                         player.swing(InteractionHand.OFF_HAND, true);
                         offhand.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(InteractionHand.OFF_HAND));
-                        player.getPersistentData().putInt(OFFHAND_COOLDOWN, 30);
                     }
                 }
             }
