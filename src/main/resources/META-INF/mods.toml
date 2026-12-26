@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="mouthblade"
+version="0.1.0"
+displayName="Mouthblade | 嘴强王者·万象"
+authors="Mouthblade contributors"
+description='''A sentient weapon with personality, bond levels, magical abilities and random banter.'''
+
+[[dependencies.mouthblade]]
+modId="forge"
+mandatory=true
+versionRange="[47.3.0,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.mouthblade]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
