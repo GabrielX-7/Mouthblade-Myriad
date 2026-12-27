@@ -18,9 +18,7 @@ public final class MouthbladeNetwork {
     public static void register() {
         if (registered) return;
         registered = true;
-        CHANNEL.registerMessage(0, ChatMessagePacket.class,
-                ChatMessagePacket::encode, ChatMessagePacket::decode, ChatMessagePacket::handle);
-        CHANNEL.registerMessage(1, WheelActionPacket.class,
+        CHANNEL.registerMessage(0, WheelActionPacket.class,
                 WheelActionPacket::encode, WheelActionPacket::decode, WheelActionPacket::handle);
     }
 }
