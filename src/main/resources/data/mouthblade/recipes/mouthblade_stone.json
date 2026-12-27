@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PWP",
+    " S "
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:cobblestone"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "mouthblade:mouthblade"
+    }
+  },
+  "result": {
+    "item": "mouthblade:mouthblade_stone",
+    "count": 1
+  }
+}
