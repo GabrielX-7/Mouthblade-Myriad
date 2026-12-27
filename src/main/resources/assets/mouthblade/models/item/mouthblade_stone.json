@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "mouthblade:item/mouthblade_stone"
+    "layer0": "mouthblade:item/mouthblade"
   }
 }
