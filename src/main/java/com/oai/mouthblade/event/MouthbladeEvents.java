@@ -73,7 +73,7 @@ public final class MouthbladeEvents {
                         .stream().min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
                         .orElse(null);
                 if (target != null) {
-                    float damage = Math.min(10.0F, 4.0F + (MouthbladeItem.getLevel(offhand) - 1) * 0.65F);
+                    float damage = Math.min(10.0F, 4.0F + (MouthbladeItem.getMaterialTier(offhand) - 1) * 0.65F);
                     boolean hit = target.hurt(player.damageSources().playerAttack(player), damage);
                     if (hit) {
                         player.getPersistentData().putInt(OFFHAND_COOLDOWN, 20);
