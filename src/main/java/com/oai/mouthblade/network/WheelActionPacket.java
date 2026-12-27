@@ -1,6 +1,7 @@
 package com.oai.mouthblade.network;
 
 import com.oai.mouthblade.MouthbladeMod;
+import com.oai.mouthblade.item.MouthbladeItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -31,8 +32,8 @@ public class WheelActionPacket {
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
             if (player == null) return;
-            boolean hasMouthblade = player.getMainHandItem().is(MouthbladeMod.MOUTHBLADE.get())
-                    || player.getOffhandItem().is(MouthbladeMod.MOUTHBLADE.get());
+            boolean hasMouthblade = MouthbladeItem.isMouthblade(player.getMainHandItem())
+                    || MouthbladeItem.isMouthblade(player.getOffhandItem());
             if (!hasMouthblade) return;
 
             var data = player.getPersistentData();
