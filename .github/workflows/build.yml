@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [ main, feature/chat-offhand-auto-attack, feature/v0.5.0-upgrade-progression ]
   push:
-    branches: [ main, master, feature/chat-offhand-auto-attack ]
+    branches: [ main, master, feature/chat-offhand-auto-attack, feature/v0.5.0-upgrade-progression ]
 permissions:
   contents: read
 jobs:
