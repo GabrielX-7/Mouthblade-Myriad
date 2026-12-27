@@ -41,17 +41,9 @@ public class MouthbladeItem extends SwordItem {
         super(Tiers.DIAMOND, 4, -2.2F, properties);
     }
 
-    public static int getLevel(ItemStack stack) {
-        return stack.getOrCreateTag().getInt(LEVEL) + 1;
-    }
-
-    public static int getXp(ItemStack stack) {
-        return stack.getOrCreateTag().getInt(XP);
-    }
-
-    public static int getKills(ItemStack stack) {
-        return stack.getOrCreateTag().getInt(KILLS);
-    }
+    public static int getLevel(ItemStack stack) { return stack.getOrCreateTag().getInt(LEVEL) + 1; }
+    public static int getXp(ItemStack stack) { return stack.getOrCreateTag().getInt(XP); }
+    public static int getKills(ItemStack stack) { return stack.getOrCreateTag().getInt(KILLS); }
 
     public static void grantBondXp(ItemStack stack, Player player, int amount) {
         var tag = stack.getOrCreateTag();
@@ -159,7 +151,7 @@ public class MouthbladeItem extends SwordItem {
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("右键：随机释放一种魔法（冷却随等级缩短）").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("副手：自动锁定 8 格内的敌对生物（1 秒间隔）").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.literal("按 V：与万象打字聊天").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltip.add(Component.literal("按 V：打开万象战术轮盘").withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.literal("击杀生物积累羁绊，解锁更离谱的能力。").withStyle(ChatFormatting.DARK_AQUA));
     }
 }

@@ -1,7 +1,7 @@
 {
-  "itemGroup.mouthblade.main": "Mouthblade: Myriad",
-  "item.mouthblade.mouthblade": "Myriad, the Sentient Blade",
   "item.mouthblade.echo_crystal": "Echo Crystal",
-  "key.categories.mouthblade": "Mouthblade: Myriad",
-  "key.mouthblade.open_chat": "Talk to Myriad"
+  "item.mouthblade.mouthblade": "Mouthblade: The Talking Legendary Sword",
+  "itemGroup.mouthblade.main": "Mouthblade",
+  "key.mouthblade.open_wheel": "Open Mouthblade Tactical Wheel",
+  "key.categories.mouthblade": "Mouthblade"
 }

@@ -2,6 +2,7 @@ package com.oai.mouthblade.event;
 
 import com.oai.mouthblade.MouthbladeMod;
 import com.oai.mouthblade.item.MouthbladeItem;
+import com.oai.mouthblade.network.WheelActionPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -45,9 +46,13 @@ public final class MouthbladeEvents {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.level().isClientSide) return;
         Player player = event.player;
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            WheelActionPacket.tickCooldown(serverPlayer);
+        }
         ItemStack offhand = player.getOffhandItem();
 
-        if (offhand.getItem() instanceof MouthbladeItem && !player.isSpectator()) {
+        if (offhand.getItem() instanceof MouthbladeItem && !player.isSpectator()
+                && !(player instanceof net.minecraft.server.level.ServerPlayer sp && WheelActionPacket.isAutoAttackDisabled(sp))) {
             int statusTicks = player.getPersistentData().getInt(OFFHAND_STATUS) + 1;
             if (statusTicks >= 100) {
                 player.getPersistentData().putInt(OFFHAND_STATUS, 0);
@@ -63,14 +68,10 @@ public final class MouthbladeEvents {
             } else {
                 AABB searchBox = player.getBoundingBox().inflate(8.0D);
                 LivingEntity target = player.level().getEntitiesOfClass(LivingEntity.class, searchBox,
-                                entity -> entity.isAlive()
-                                        && entity != player
-                                        && entity instanceof Enemy
+                                entity -> entity.isAlive() && entity != player && entity instanceof Enemy
                                         && entity.distanceToSqr(player) <= 64.0D)
-                        .stream()
-                        .min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
+                        .stream().min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
                         .orElse(null);
-
                 if (target != null) {
                     float damage = Math.min(10.0F, 4.0F + (MouthbladeItem.getLevel(offhand) - 1) * 0.65F);
                     boolean hit = target.hurt(player.damageSources().playerAttack(player), damage);

@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [ main ]
   push:
-    branches: [ main, master ]
+    branches: [ main, master, feature/chat-offhand-auto-attack ]
 permissions:
   contents: read
 jobs:
@@ -28,7 +28,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: mouthblade-forge-1.20.1-v0.3.0
+          name: mouthblade-forge-1.20.1-v0.4.0
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
