@@ -1,6 +1,7 @@
 {
-  "itemGroup.mouthblade.main": "嘴强王者·万象",
-  "item.mouthblade.mouthblade": "万象·会说话的传奇剑",
   "item.mouthblade.echo_crystal": "回响结晶",
-  "tooltip.mouthblade.mouthblade": "它有自己的想法，而且意见很多。"
+  "item.mouthblade.mouthblade": "万象·会说话的传奇剑",
+  "itemGroup.mouthblade.main": "万象",
+  "key.mouthblade.open_wheel": "打开万象战术轮盘",
+  "key.categories.mouthblade": "万象"
 }
