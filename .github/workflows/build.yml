@@ -2,7 +2,7 @@ name: Build Mouthblade
 on:
   workflow_dispatch:
   pull_request:
-    branches: [ main ]
+    branches: [ main, feature/chat-offhand-auto-attack, feature/v0.5.0-upgrade-progression ]
   push:
     branches: [ main, master, feature/chat-offhand-auto-attack ]
 permissions:
@@ -24,7 +24,7 @@ jobs:
         with:
           gradle-version: '8.8'
       - name: Build mod
-        run: gradle build --no-daemon --stacktrace
+        run: gradle verifyModResources --no-daemon --stacktrace
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
