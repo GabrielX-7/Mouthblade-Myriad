@@ -5,7 +5,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 group = 'com.mouthblade'
-version = '0.4.0'
+version = '0.5.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {
     mappings channel: 'official', version: '1.20.1'
@@ -39,3 +39,39 @@ jar {
     }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+
+// Fail the CI build if critical runtime resources are missing from the packaged mod JAR.
+// This catches the exact class of issue where source files exist but are not shipped.
+tasks.register('verifyModResources') {
+    dependsOn tasks.named('jar')
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def requiredEntries = [
+            'META-INF/mods.toml',
+            'pack.mcmeta',
+            'assets/mouthblade/models/item/mouthblade.json',
+            'assets/mouthblade/models/item/mouthblade_stone.json',
+            'assets/mouthblade/models/item/mouthblade_iron.json',
+            'assets/mouthblade/models/item/mouthblade_diamond.json',
+            'assets/mouthblade/models/item/mouthblade_netherite.json',
+            'assets/mouthblade/models/item/echo_crystal.json',
+            'assets/mouthblade/textures/item/mouthblade.png',
+            'data/mouthblade/recipes/mouthblade_wood.json',
+            'data/mouthblade/recipes/mouthblade_stone.json',
+            'data/mouthblade/recipes/mouthblade_iron.json',
+            'data/mouthblade/recipes/mouthblade_diamond.json',
+            'data/mouthblade/recipes/mouthblade_netherite.json'
+        ]
+        def zip = new java.util.zip.ZipFile(archive)
+        try {
+            def missing = requiredEntries.findAll { zip.getEntry(it) == null }
+            if (!missing.isEmpty()) {
+                throw new GradleException("Mod JAR is missing required resources: " + missing.join(', '))
+            }
+            println "Verified ${requiredEntries.size()} required resources in ${archive.name}"
+        } finally {
+            zip.close()
+        }
+    }
+}

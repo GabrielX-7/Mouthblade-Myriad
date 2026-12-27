@@ -27,6 +27,24 @@ public final class MouthbladeEvents {
     private MouthbladeEvents() {}
 
     @SubscribeEvent
+    public static void onItemCrafted(net.minecraftforge.event.entity.player.PlayerEvent.ItemCraftedEvent event) {
+        ItemStack result = event.getCrafting();
+        if (!(result.getItem() instanceof MouthbladeItem crafted)) return;
+        int targetTier = crafted.getMaterialTier();
+        if (targetTier <= 1) return;
+        // Preserve bond XP, kill count, chatter state, custom name and any future stored
+        // creature-echo data when upgrading through the crafting table.
+        for (int slot = 0; slot < event.getInventory().getContainerSize(); slot++) {
+            ItemStack ingredient = event.getInventory().getItem(slot);
+            if (ingredient.getItem() instanceof MouthbladeItem source
+                    && source.getMaterialTier() == targetTier - 1) {
+                if (ingredient.hasTag()) result.setTag(ingredient.getTag().copy());
+                break;
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         if (!(event.getSource().getEntity() instanceof Player player) || player.level().isClientSide) return;
         ItemStack stack = player.getMainHandItem();
@@ -73,7 +91,7 @@ public final class MouthbladeEvents {
                         .stream().min((a, b) -> Double.compare(a.distanceToSqr(player), b.distanceToSqr(player)))
                         .orElse(null);
                 if (target != null) {
-                    float damage = Math.min(10.0F, 4.0F + (MouthbladeItem.getLevel(offhand) - 1) * 0.65F);
+                    float damage = Math.min(10.0F, 4.0F + (MouthbladeItem.getMaterialTier(offhand) - 1) * 0.65F);
                     boolean hit = target.hurt(player.damageSources().playerAttack(player), damage);
                     if (hit) {
                         player.getPersistentData().putInt(OFFHAND_COOLDOWN, 20);

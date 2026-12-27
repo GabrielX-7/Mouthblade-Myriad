@@ -3,7 +3,7 @@ loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="mouthblade"
-version="0.4.0"
+version="0.5.0"
 displayName="Mouthblade: Myriad"
 authors="Mouthblade contributors"
 description='''A sentient legendary sword with a tactical dialogue wheel.'''

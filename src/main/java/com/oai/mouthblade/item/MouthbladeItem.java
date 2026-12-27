@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -26,6 +27,7 @@ public class MouthbladeItem extends SwordItem {
     private static final String LEVEL = "MouthbladeLevel";
     private static final String KILLS = "MouthbladeKills";
     private static final String CHATTER = "MouthbladeChatter";
+    private final int materialTier;
 
     private static final List<String> QUIPS = List.of(
             "漂亮！我宣布你今天暂时不是废物。",
@@ -37,8 +39,34 @@ public class MouthbladeItem extends SwordItem {
             "我闻到了经验值的味道。像烤土豆。"
     );
 
-    public MouthbladeItem(Item.Properties properties) {
-        super(Tiers.DIAMOND, 4, -2.2F, properties);
+    public MouthbladeItem(Tier tier, int materialTier, Item.Properties properties) {
+        super(tier, 4, -2.2F, properties);
+        this.materialTier = Math.max(1, Math.min(5, materialTier));
+    }
+
+    public int getMaterialTier() { return materialTier; }
+
+    public static int getMaterialTier(ItemStack stack) {
+        return stack.getItem() instanceof MouthbladeItem item ? item.materialTier : 1;
+    }
+
+    public static boolean isMouthblade(ItemStack stack) {
+        return stack.getItem() instanceof MouthbladeItem;
+    }
+
+    public static String getMaterialName(int tier) {
+        return switch (tier) {
+            case 2 -> "石";
+            case 3 -> "铁";
+            case 4 -> "钻";
+            case 5 -> "下界合金";
+            default -> "木";
+        };
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return Component.literal("万象·" + getMaterialName(materialTier));
     }
 
     public static int getLevel(ItemStack stack) { return stack.getOrCreateTag().getInt(LEVEL) + 1; }
@@ -74,7 +102,7 @@ public class MouthbladeItem extends SwordItem {
                 String line = QUIPS.get(player.getRandom().nextInt(QUIPS.size()));
                 player.displayClientMessage(Component.literal("「万象」：" + line).withStyle(ChatFormatting.LIGHT_PURPLE), true);
             }
-            if (getLevel(stack) >= 4 && player.getRandom().nextFloat() < 0.08F) {
+            if (getMaterialTier(stack) >= 4 && player.getRandom().nextFloat() < 0.08F) {
                 target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 50, 0));
                 player.displayClientMessage(Component.literal("「万象」：给它打个高光，方便你找回面子。").withStyle(ChatFormatting.AQUA), true);
             }
@@ -86,7 +114,7 @@ public class MouthbladeItem extends SwordItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
-            int rank = getLevel(stack);
+            int rank = getMaterialTier(stack);
             player.getCooldowns().addCooldown(this, Math.max(80, 240 - rank * 12));
             RandomSource random = player.getRandom();
             int roll = random.nextInt(rank >= 5 ? 6 : 5);
@@ -98,11 +126,11 @@ public class MouthbladeItem extends SwordItem {
                     line = "坐稳了！本剑牌弹射起步！";
                 }
                 case 1 -> {
-                    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160 + rank * 20, Math.min(1, rank / 5)));
+                    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 160 + rank * 20, Math.min(4, rank - 1)));
                     line = "启动暴力协助模式。免责声明：后果自负。";
                 }
                 case 2 -> {
-                    player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100 + rank * 15, 0));
+                    player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100 + rank * 15, Math.min(4, rank - 1)));
                     player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 240, 0));
                     line = "给你贴了个创可贴。别问创可贴为什么会发光。";
                 }
@@ -147,7 +175,7 @@ public class MouthbladeItem extends SwordItem {
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, net.minecraft.world.item.TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("「万象」：我不是武器，我是你的上级。").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
-        tooltip.add(Component.literal("羁绊 Lv." + getLevel(stack) + "  |  击杀 " + getKills(stack) + "  |  XP " + getXp(stack))
+        tooltip.add(Component.literal("材质：万象·" + getMaterialName(materialTier) + "  |  羁绊 Lv." + getLevel(stack) + "  |  击杀 " + getKills(stack) + "  |  XP " + getXp(stack))
                 .withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("右键：随机释放一种魔法（冷却随等级缩短）").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("副手：自动锁定 8 格内的敌对生物（1 秒间隔）").withStyle(ChatFormatting.AQUA));

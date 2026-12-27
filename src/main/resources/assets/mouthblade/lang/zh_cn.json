@@ -1,7 +1,11 @@
 {
   "item.mouthblade.echo_crystal": "回响结晶",
-  "item.mouthblade.mouthblade": "万象·会说话的传奇剑",
+  "item.mouthblade.mouthblade": "万象·木",
   "itemGroup.mouthblade.main": "万象",
   "key.mouthblade.open_wheel": "打开万象战术轮盘",
-  "key.categories.mouthblade": "万象"
+  "key.categories.mouthblade": "万象",
+  "item.mouthblade.mouthblade_stone": "万象·石",
+  "item.mouthblade.mouthblade_iron": "万象·铁",
+  "item.mouthblade.mouthblade_diamond": "万象·钻",
+  "item.mouthblade.mouthblade_netherite": "万象·下界合金"
 }
